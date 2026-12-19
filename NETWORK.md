@@ -1,6 +1,6 @@
 # Cloud Budget Guard — Network Interlinks
 
-Part of the **Zion AI App Network** (660+ interlinked apps).
+A fixed browser example comparing five fictional service budgets and sample spending in USD. It does not connect to an account, monitor spending, send alerts, change resources or provide financial advice. Part of the **Zion AI App Network**.
 
 ## Core links
 - Homepage: https://ziontechgroup.com
@@ -18,5 +18,5 @@ Part of the **Zion AI App Network** (660+ interlinked apps).
 | IT Staffing Calculator | https://zion-support.github.io/it-staffing-calculator/ | https://github.com/Zion-support/it-staffing-calculator |
 
 ## Get started
-- Book a free Discovery Call: https://ziontechgroup.com/discovery/
+- Free online Discovery: https://ziontechgroup.com/discovery/
 - Plans & pricing: https://ziontechgroup.com/en/plans/
