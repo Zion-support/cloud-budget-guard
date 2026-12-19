@@ -1,13 +1,11 @@
 # Cloud Budget Guard
 
-Cloud budget guardrails with anomaly alerts and auto-remediation across AWS, Azure and GCP.
+A fixed browser example comparing five fictional service budgets and sample spending in USD. It does not connect to an account, monitor spending, send alerts, change resources or provide financial advice.
 
 **Live app:** https://zion-support.github.io/cloud-budget-guard/ · **GitHub:** https://github.com/Zion-support/cloud-budget-guard
 
-## Features
-- Per-team and per-service budgets
-- Anomaly alerts with root-cause hints
-- Auto-remediation: stop idle resources, rightsizing tickets
+## Languages and sample
+English remains at https://ziontechgroup.com/cloud-budget-guard/, with `pt/`, `es/`, `fr/` and `de/` editions. The five amounts are shown as illustrative USD comparisons; the review control repeats the local example. No thresholds are applied and no activity is sent.
 
 ## Part of the Zion AI App Network
 - 🏠 Homepage: https://ziontechgroup.com
@@ -21,4 +19,4 @@ Cloud budget guardrails with anomaly alerts and auto-remediation across AWS, Azu
 - [IT Staffing Calculator](https://zion-support.github.io/it-staffing-calculator/)
 
 ---
-© 2026 Zion Tech Group · [Book a Discovery Call](https://ziontechgroup.com/discovery/)
+© 2026 Zion Tech Group · [Free online Discovery](https://ziontechgroup.com/discovery/)

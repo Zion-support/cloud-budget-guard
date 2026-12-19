@@ -1,20 +1,68 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cloud Budget Guard — Zion Tech Group</title><meta name="description" content="Cloud budget guardrails with anomaly alerts and auto-remediation across AWS, Azure and GCP.">
-<style>body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#f8fafc;color:#0f172a}header{background:linear-gradient(135deg,#0b1b3a,#14306b);color:#fff;padding:36px 20px;text-align:center}header h1{margin:0 0 8px}header p{color:#cbd5e1}nav a{color:#93c5fd;margin:0 8px;text-decoration:none;font-size:.85rem;font-weight:600}main{max-width:880px;margin:0 auto;padding:28px 20px}.card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:18px;margin-bottom:16px}button{background:#22c55e;border:0;color:#052e16;padding:10px 20px;border-radius:8px;font-weight:700;cursor:pointer;margin:8px 0}table{width:100%;border-collapse:collapse;margin-top:10px}td,th{padding:7px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:.9rem}th{background:#f1f5f9}footer{text-align:center;color:#64748b;font-size:.8rem;padding:20px}footer a{color:#2563eb}.badge{display:inline-block;background:#eff6ff;color:#1d4ed8;border-radius:999px;padding:2px 10px;font-size:.75rem;font-weight:600}</style></head><body>
-<header><h1>Cloud Budget Guard</h1><p>Budget guardrails that actually stop overspend — alerts plus auto-remediation.</p>
-<nav><a href="https://ziontechgroup.com">Zion Tech Group</a><a href="https://zion-support.github.io/apps/">App Showcase</a><a href="https://github.com/Zion-support/zion-app-network">App Network Hub</a><a href="https://github.com/Zion-support/cloud-budget-guard">GitHub</a></nav></header>
-<main>
-<div class="card"><span class="badge">FinOps</span><h2>Interactive demo</h2>
-<p>Sample data below — click the button to run the analysis.</p>
-<button onclick="run()">Evaluate budgets</button><div id="out"></div></div>
-<div class="card"><h2>About</h2><p>Cloud budget guardrails with anomaly alerts and auto-remediation across AWS, Azure and GCP.</p><ul><li>Per-team and per-service budgets</li><li>Anomaly alerts with root-cause hints</li><li>Auto-remediation: stop idle resources, rightsizing tickets</li></ul>
-<p>Need this customized or integrated? <a href="https://ziontechgroup.com/discovery/">Book a free Discovery Call</a>.</p></div>
-<div class="card"><h2>Related apps in the network</h2><ul><li><a href="https://zion-support.github.io/cost-anomaly-detector/">Cost Anomaly Detector</a></li><li><a href="https://zion-support.github.io/finops-spend-analyzer/">FinOps Spend Analyzer</a></li><li><a href="https://zion-support.github.io/it-staffing-calculator/">IT Staffing Calculator</a></li><li><a href="https://zion-support.github.io/apps/">Full App Showcase →</a></li></ul></div>
-</main>
-<footer>Part of the <a href="https://zion-support.github.io/apps/">Zion AI App Network</a> · <a href="https://ziontechgroup.com">ziontechgroup.com</a> · <a href="https://github.com/Zion-support/zion-app-network">Master directory</a></footer>
-<script>
-const data=[["EC2 prod","$8,000","$8,940","🔴 +11.7% — idle instances stopped"],["S3 storage","$1,200","$1,090","🟢 Under budget"],["Azure VMs dev","$3,500","$3,980","🟡 +13.7% — rightsizing ticket opened"],["BigQuery","$2,000","$1,340","🟢 Under budget"],["Lambda","$600","$612","🟢 +2% within threshold"]];
-function run(){let h='<table><tr><th>Service</th><th>Budget</th><th>Actual</th><th>Status</th></tr>';for(const r of data){h+='<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>';}document.getElementById('out').innerHTML=h+'</table>';}
-run();
-</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cloud Budget Guard: review example | Zion Tech Group</title>
+  <meta name="description" content="Compare five fictional service budgets with recorded sample spending, in USD. This is a fixed browser example. It does not connect to cloud accounts, monitor spending, send alerts, change services or give financial advice.">
+  <link rel="canonical" href="https://ziontechgroup.com/cloud-budget-guard/">
+  <link rel="alternate" hreflang="en" href="https://ziontechgroup.com/cloud-budget-guard/">
+  <link rel="alternate" hreflang="pt-BR" href="https://ziontechgroup.com/cloud-budget-guard/pt/">
+  <link rel="alternate" hreflang="es" href="https://ziontechgroup.com/cloud-budget-guard/es/">
+  <link rel="alternate" hreflang="fr" href="https://ziontechgroup.com/cloud-budget-guard/fr/">
+  <link rel="alternate" hreflang="de" href="https://ziontechgroup.com/cloud-budget-guard/de/">
+  <link rel="alternate" hreflang="x-default" href="https://ziontechgroup.com/cloud-budget-guard/">
+  <link rel="stylesheet" href="assets/budget.css">
+  <script src="assets/budget.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Cloud Budget Guard: review example</h1>
+    <nav class="languages" aria-label="Languages">
+      <a href="https://ziontechgroup.com/cloud-budget-guard/" lang="en" hreflang="en" aria-current="page">English</a>
+      <a href="https://ziontechgroup.com/cloud-budget-guard/pt/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a>
+      <a href="https://ziontechgroup.com/cloud-budget-guard/es/" lang="es" hreflang="es">Español</a>
+      <a href="https://ziontechgroup.com/cloud-budget-guard/fr/" lang="fr" hreflang="fr">Français</a>
+      <a href="https://ziontechgroup.com/cloud-budget-guard/de/" lang="de" hreflang="de">Deutsch</a>
+    </nav>
+  </header>
+  <main>
+    <section class="card" aria-labelledby="demo">
+      <span class="badge">FinOps</span>
+      <h2 id="demo">Fictional cloud-budget review</h2>
+      <p id="sample-limits">Compare five fictional service budgets with recorded sample spending, in USD. This is a fixed browser example. It does not connect to cloud accounts, monitor spending, send alerts, change services or give financial advice.</p>
+      <button type="button" id="show-sample" aria-controls="sample-results" data-status="Fictional budget review displayed." hidden>Review the sample</button>
+      <p id="sample-status" role="status" aria-atomic="true"></p>
+      <div id="sample-results">
+        <table aria-describedby="sample-limits">
+          <caption>Illustrative service spending (USD)</caption>
+          <thead><tr><th scope="col">Service</th><th scope="col">Budget</th><th scope="col">Sample spend</th><th scope="col">Comparison</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">EC2 prod</th><td data-usd="8000">8,000</td><td data-usd="8940">8,940</td><td>Above budget</td></tr>
+            <tr><th scope="row">S3 storage</th><td data-usd="1200">1,200</td><td data-usd="1090">1,090</td><td>Below budget</td></tr>
+            <tr><th scope="row">Azure VMs dev</th><td data-usd="3500">3,500</td><td data-usd="3980">3,980</td><td>Above budget</td></tr>
+            <tr><th scope="row">BigQuery</th><td data-usd="2000">2,000</td><td data-usd="1340">1,340</td><td>Below budget</td></tr>
+            <tr><th scope="row">Lambda</th><td data-usd="600">600</td><td data-usd="612">612</td><td>Above budget</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="verify">
+      <h2 id="verify">What to verify</h2>
+      <p>Check the billing period, included charges and approved budget in your authorized records before deciding how to respond.</p>
+      <a href="https://ziontechgroup.com/en/discovery/">Free online Discovery</a>
+    </section>
+    <section class="card" aria-labelledby="related">
+      <h2 id="related">Related tools</h2>
+      <ul>
+        <li><a href="https://zion-support.github.io/cost-anomaly-detector/">Cost Anomaly Detector</a></li>
+        <li><a href="https://zion-support.github.io/finops-spend-analyzer/">FinOps Spend Analyzer</a></li>
+        <li><a href="https://zion-support.github.io/it-staffing-calculator/">IT Staffing Calculator</a></li>
+        <li><a href="https://zion-support.github.io/apps/">App Showcase</a></li>
+      </ul>
+    </section>
+    <p class="return"><a class="directory-return" href="https://ziontechgroup.com/zion-app-network/directory-en.html" hreflang="en">← Back to the App Network directory</a></p>
+  </main>
+  <footer>Zion App Network · <a href="https://ziontechgroup.com/en/">Zion Tech Group</a> · <a href="https://github.com/Zion-support/cloud-budget-guard">Source on GitHub</a></footer>
+</body>
+</html>
