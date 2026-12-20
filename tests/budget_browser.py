@@ -91,9 +91,15 @@ class BudgetBrowserTests(unittest.TestCase):
                             expect(page.locator("html")).to_have_attribute("lang", LANGUAGES[next_code])
                             page.locator(f'nav a[hreflang="{lang}"]').press("Enter")
                             expect(page).to_have_url(url)
-                            related = page.locator('section[aria-labelledby="related"] a')
+                            related = page.locator('section[aria-labelledby="related"] > ul > li > a')
                             finops = page.locator(".finops-next a")
-                            expect(related).to_have_count(3)
+                            expect(related).to_have_count(4)
+                            self.assertEqual(related.evaluate_all("(links) => links.map(a => a.getAttribute('href'))"), [
+                                "https://zion-support.github.io/cost-anomaly-detector/",
+                                FINOPS_DESTINATIONS[code],
+                                "https://zion-support.github.io/it-staffing-calculator/",
+                                "https://zion-support.github.io/apps/",
+                            ])
                             expect(finops).to_have_attribute("href", FINOPS_DESTINATIONS[code])
                             expect(finops).to_have_attribute("hreflang", lang)
                             expect(page.locator(".finops-next")).to_contain_text("BRL")
