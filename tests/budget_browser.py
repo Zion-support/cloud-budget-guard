@@ -13,6 +13,12 @@ DESTINATIONS = {
     code: ORIGIN + BASE + ("" if code == "en" else f"{code}/")
     for code in LANGUAGES
 }
+FINOPS_BASE = "/finops-spend-analyzer/"
+FINOPS_LOCALES = {"en": "en/", "pt": "", "es": "es/", "fr": "fr/", "de": "de/"}
+FINOPS_DESTINATIONS = {
+    code: f"{ORIGIN}{FINOPS_BASE}{suffix}#task-example"
+    for code, suffix in FINOPS_LOCALES.items()
+}
 
 
 class BudgetBrowserTests(unittest.TestCase):
@@ -33,6 +39,11 @@ class BudgetBrowserTests(unittest.TestCase):
                     for code, lang in LANGUAGES.items():
                         if url.path == f"/zion-app-network/directory-{code}.html":
                             route.fulfill(body=f'<html lang="{lang}"><h1>Directory fixture</h1></html>',
+                                          content_type="text/html; charset=utf-8")
+                            return
+                        if url.path == FINOPS_BASE + FINOPS_LOCALES[code]:
+                            route.fulfill(body=f'<html lang="{lang}"><details id="task-example" open>'
+                                              '<summary>FinOps example fixture</summary></details></html>',
                                           content_type="text/html; charset=utf-8")
                             return
                 route.abort()
@@ -79,6 +90,21 @@ class BudgetBrowserTests(unittest.TestCase):
                             expect(page).to_have_url(DESTINATIONS[next_code])
                             expect(page.locator("html")).to_have_attribute("lang", LANGUAGES[next_code])
                             page.locator(f'nav a[hreflang="{lang}"]').press("Enter")
+                            expect(page).to_have_url(url)
+                            related = page.locator('section[aria-labelledby="related"] a')
+                            finops = page.locator(".finops-next a")
+                            expect(related).to_have_count(3)
+                            expect(finops).to_have_attribute("href", FINOPS_DESTINATIONS[code])
+                            expect(finops).to_have_attribute("hreflang", lang)
+                            expect(page.locator(".finops-next")).to_contain_text("BRL")
+                            expect(page.locator(".finops-next")).to_contain_text("USD")
+                            related.first.press("Tab")
+                            expect(finops).to_be_focused()
+                            finops.press("Enter")
+                            expect(page).to_have_url(FINOPS_DESTINATIONS[code])
+                            expect(page.locator("html")).to_have_attribute("lang", lang)
+                            expect(page.locator("#task-example")).to_be_visible()
+                            page.go_back()
                             expect(page).to_have_url(url)
                             directory = ORIGIN + f"/zion-app-network/directory-{code}.html"
                             back = page.locator("a.directory-return")
