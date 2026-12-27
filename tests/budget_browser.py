@@ -20,6 +20,13 @@ FINOPS_DESTINATIONS = {
     for code, suffix in FINOPS_LOCALES.items()
 }
 
+STAFFING_BASE = "/it-staffing-calculator/"
+STAFFING_LOCALES = {"en": "", "pt": "index-pt-br.html", "es": "index-es.html", "fr": "index-fr.html", "de": "index-de.html"}
+STAFFING_DESTINATIONS = {
+    code: ORIGIN + STAFFING_BASE + suffix
+    for code, suffix in STAFFING_LOCALES.items()
+}
+
 
 class BudgetBrowserTests(unittest.TestCase):
     def test_native_pages_and_keyboard_navigation(self):
@@ -44,6 +51,11 @@ class BudgetBrowserTests(unittest.TestCase):
                         if url.path == FINOPS_BASE + FINOPS_LOCALES[code]:
                             route.fulfill(body=f'<html lang="{lang}"><details id="task-example" open>'
                                               '<summary>FinOps example fixture</summary></details></html>',
+                                          content_type="text/html; charset=utf-8")
+                            return
+                        if url.path == STAFFING_BASE + STAFFING_LOCALES[code]:
+                            route.fulfill(body=f'<html lang="{lang}"><h1>Staffing example fixture</h1>'
+                                              '<h2 id="staffing-example">Fixed example</h2></html>',
                                           content_type="text/html; charset=utf-8")
                             return
                 route.abort()
@@ -93,11 +105,12 @@ class BudgetBrowserTests(unittest.TestCase):
                             expect(page).to_have_url(url)
                             related = page.locator('section[aria-labelledby="related"] > ul > li > a')
                             finops = page.locator(".finops-next a")
+                            staffing = page.locator("#staffing-example-link")
                             expect(related).to_have_count(4)
                             self.assertEqual(related.evaluate_all("(links) => links.map(a => a.getAttribute('href'))"), [
                                 "https://zion-support.github.io/cost-anomaly-detector/",
                                 FINOPS_DESTINATIONS[code],
-                                "https://zion-support.github.io/it-staffing-calculator/",
+                                STAFFING_DESTINATIONS[code],
                                 "https://zion-support.github.io/apps/",
                             ])
                             expect(finops).to_have_attribute("href", FINOPS_DESTINATIONS[code])
@@ -112,6 +125,19 @@ class BudgetBrowserTests(unittest.TestCase):
                             expect(page.locator("#task-example")).to_be_visible()
                             page.go_back()
                             expect(page).to_have_url(url)
+                            expect(staffing).to_have_attribute("lang", lang)
+                            expect(staffing).to_have_attribute("hreflang", lang)
+                            expect(staffing).to_have_attribute("href", STAFFING_DESTINATIONS[code])
+                            finops.press("Tab")
+                            expect(staffing).to_be_focused()
+                            staffing.press("Enter")
+                            expect(page).to_have_url(STAFFING_DESTINATIONS[code])
+                            expect(page.locator("html")).to_have_attribute("lang", lang)
+                            expect(page.locator("#staffing-example")).to_be_visible()
+                            page.go_back()
+                            expect(page).to_have_url(url)
+                            self.assertEqual(page.locator("tbody").inner_text(), before)
+                            self.assertTrue(page.evaluate("localStorage.length === 0 && sessionStorage.length === 0"))
                             directory = ORIGIN + f"/zion-app-network/directory-{code}.html"
                             back = page.locator("a.directory-return")
                             expect(back).to_have_attribute("href", directory)
