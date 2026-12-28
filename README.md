@@ -7,6 +7,8 @@ A fixed browser example comparing five fictional service budgets and sample spen
 ## Languages and sample
 English remains at https://ziontechgroup.com/cloud-budget-guard/, with `pt/`, `es/`, `fr/` and `de/` editions. The five amounts are shown as illustrative USD comparisons; the review control repeats the local example. No thresholds are applied and no activity is sent.
 
+For the five fixed rows, assuming the same period and scope, total budget USD 15,300 versus sample spend USD 15,962 gives a net USD 662 above budget. The three over-budget services total USD 1,432 above, partly offset by USD 770 below budget across two other services. The difference does not identify causes or approve reallocations. Review a separate illustrative quantity-versus-rate comparison: [EN](https://ziontechgroup.com/terraform-cost-guard/cost-review.html#cost-example) · [PT](https://ziontechgroup.com/terraform-cost-guard/cost-review-pt-br.html#cost-example) · [ES](https://ziontechgroup.com/terraform-cost-guard/cost-review-es.html#cost-example) · [FR](https://ziontechgroup.com/terraform-cost-guard/cost-review-fr.html#cost-example) · [DE](https://ziontechgroup.com/terraform-cost-guard/cost-review-de.html#cost-example). No usage data is transferred.
+
 ## Part of the Zion AI App Network
 - 🏠 Homepage: https://ziontechgroup.com
 - 🌐 App Showcase: https://zion-support.github.io/apps/
