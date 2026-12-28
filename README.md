@@ -14,7 +14,7 @@ English remains at https://ziontechgroup.com/cloud-budget-guard/, with `pt/`, `e
 - 🔗 Interlinks: see [NETWORK.md](NETWORK.md)
 
 ## Related apps
-- [Cost Anomaly Detector](https://zion-support.github.io/cost-anomaly-detector/)
+- Cloud Cost Estimator illustrative planning: [EN](https://ziontechgroup.com/cloud-cost-estimator/#estimator-title) · [PT](https://ziontechgroup.com/cloud-cost-estimator/index-pt-br.html#estimator-title) · [ES](https://ziontechgroup.com/cloud-cost-estimator/index-es.html#estimator-title) · [FR](https://ziontechgroup.com/cloud-cost-estimator/index-fr.html#estimator-title) · [DE](https://ziontechgroup.com/cloud-cost-estimator/index-de.html#estimator-title). Fixed example USD rates for planned workload, not recorded spending, anomaly detection or alerts.
 - [FinOps Spend Analyzer](https://zion-support.github.io/finops-spend-analyzer/)
 - [IT Staffing Calculator](https://zion-support.github.io/it-staffing-calculator/)
 
