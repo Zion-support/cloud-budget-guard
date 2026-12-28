@@ -57,7 +57,61 @@ ESTIMATOR_CONTRACTS = {
 }
 
 
+VARIANCE_CONTRACT = {
+    "en": [
+        "If all five fictional rows cover the same period and scope, the budget totals USD 15,300 and sample spending totals USD 15,962: USD 662 above budget overall. Three services exceed their individual budgets by USD 1,432 combined, partly offset in the total by USD 770 below budget on two others. The net difference does not explain the causes or authorize shifting budgets. Check quantities, rates and included charges separately before proposing a change.",
+        "Work through a separate quantity-versus-rate example in Terraform Cost Guard"
+    ],
+    "pt": [
+        "Se as cinco linhas fictícias cobrem o mesmo período e escopo, o orçamento totaliza USD 15.300 e os gastos do exemplo somam USD 15.962: USD 662 acima do orçamento total. Três serviços excedem seus orçamentos individuais em USD 1.432 ao todo, parcialmente compensados no total por USD 770 abaixo do orçamento em outros dois. A diferença líquida não explica as causas nem autoriza transferir verbas. Confira separadamente as quantidades, tarifas e cobranças incluídas antes de propor uma alteração.",
+        "Percorrer um exemplo separado de quantidade versus tarifa no Terraform Cost Guard"
+    ],
+    "es": [
+        "Si las cinco filas ficticias cubren el mismo periodo y alcance, el presupuesto suma USD 15.300 y los gastos del ejemplo USD 15.962: USD 662 por encima del presupuesto total. Tres servicios superan en conjunto sus presupuestos individuales en USD 1.432, compensados parcialmente en el total por USD 770 por debajo del presupuesto en otros dos. La diferencia neta no explica las causas ni autoriza transferir partidas presupuestarias. Comprueba por separado las cantidades, las tarifas y los cargos incluidos antes de proponer un cambio.",
+        "Revisar un ejemplo independiente de cantidad frente a tarifa en Terraform Cost Guard"
+    ],
+    "fr": [
+        "Si les cinq lignes fictives couvrent la même période et le même périmètre, le budget totalise 15 300 USD et les dépenses de l’exemple 15 962 USD : un dépassement global de 662 USD. Trois services dépassent leurs budgets individuels de 1 432 USD au total, partiellement compensés dans le total par 770 USD de dépenses inférieures au budget sur deux autres services. L’écart net n’explique pas les causes et n’autorise pas de transfert budgétaire. Vérifiez séparément les quantités, les tarifs et les frais inclus avant de proposer une modification.",
+        "Parcourir un exemple distinct de quantité et de tarif dans Terraform Cost Guard"
+    ],
+    "de": [
+        "Wenn alle fünf fiktiven Zeilen denselben Zeitraum und Umfang abdecken, beträgt das Gesamtbudget 15.300 USD und die Beispielausgaben 15.962 USD: insgesamt 662 USD über Budget. Drei Dienste überschreiten ihre Einzelbudgets insgesamt um 1.432 USD, teilweise ausgeglichen durch 770 USD unter Budget bei zwei anderen Diensten. Die Nettodifferenz erklärt nicht die Ursachen und erlaubt keine Budgetumschichtung. Prüfen Sie Mengen, Tarife und enthaltene Gebühren getrennt, bevor Sie eine Änderung vorschlagen.",
+        "Ein separates Beispiel zu Menge und Tarif in Terraform Cost Guard nachvollziehen"
+    ]
+}
+VARIANCE_TARGETS = {
+    "en": "https://ziontechgroup.com/terraform-cost-guard/cost-review.html#cost-example",
+    "pt": "https://ziontechgroup.com/terraform-cost-guard/cost-review-pt-br.html#cost-example",
+    "es": "https://ziontechgroup.com/terraform-cost-guard/cost-review-es.html#cost-example",
+    "fr": "https://ziontechgroup.com/terraform-cost-guard/cost-review-fr.html#cost-example",
+    "de": "https://ziontechgroup.com/terraform-cost-guard/cost-review-de.html#cost-example"
+}
+
+
 class BudgetBrowserTests(unittest.TestCase):
+    def test_variance_note_and_link_contract(self):
+        import re
+        for code, lang in LANGUAGES.items():
+            with self.subTest(locale=lang):
+                path = ROOT / ("index.html" if code == "en" else f"{code}/index.html")
+                html = path.read_text()
+                note, label = VARIANCE_CONTRACT[code]
+                target = VARIANCE_TARGETS[code]
+                pattern = r'<a id="variance-guide-link" href="([^"]+)" lang="([^"]+)" hreflang="([^"]+)" aria-describedby="([^"]+)">([^<]+)</a>'
+                expected = [(target, lang, lang, "variance-note", label)]
+                self.assertEqual(re.findall(pattern, html), expected)
+                self.assertIn(f'<p id="variance-note">{note}</p>', html)
+                self.assertNotEqual(re.findall(pattern, html.replace(target, VARIANCE_TARGETS["es"] if code != "es" else VARIANCE_TARGETS["en"])), expected)
+                self.assertNotEqual(re.findall(pattern, html.replace('aria-describedby="variance-note"', 'aria-describedby="sample-limits"')), expected)
+                self.assertEqual(len(re.findall(r'<a\b', html)), 14)
+                self.assertIn(target, (ROOT / "README.md").read_text())
+                values = [int(value) for value in re.findall(r'data-usd="(\d+)"', html)]
+                budgets, spending = values[::2], values[1::2]
+                deltas = [spend - budget for budget, spend in zip(budgets, spending)]
+                self.assertEqual((sum(budgets), sum(spending), sum(deltas)), (15300, 15962, 662))
+                self.assertEqual((sum(max(d, 0) for d in deltas), sum(max(-d, 0) for d in deltas)), (1432, 770))
+                self.assertEqual((sum(d > 0 for d in deltas), sum(d < 0 for d in deltas)), (3, 2))
+
     def test_native_estimator_contract(self):
         import re
         pattern = r'<li><a id="cost-estimator-link" href="([^"]+)" lang="([^"]+)" hreflang="([^"]+)">([^<]+)</a>\. ([^<]+)</li>'
@@ -102,6 +156,11 @@ class BudgetBrowserTests(unittest.TestCase):
                             canonical = ESTIMATOR_CONTRACTS[code][0].split("#", 1)[0]
                             route.fulfill(body=f'<html lang="{lang}"><head><link rel="canonical" href="{canonical}"></head><h1 id="estimator-title" tabindex="-1">Estimate fixture</h1>'
                                           '<input id="v" value="8"><input id="m" value="32"><input id="h" value="730"><select id="c"><option value="1">On demand</option></select><div id="res" hidden></div></html>',
+                                          content_type="text/html; charset=utf-8")
+                            return
+                        if url.path == urlsplit(VARIANCE_TARGETS[code]).path and not url.query and route.request.post_data is None:
+                            route.fulfill(body=f'<html lang="{lang}"><h2 id="cost-example" tabindex="-1">Quantity and rate fixture</h2>'
+                                              '<table><tbody><tr><td>4</td><td>25</td><td>100</td></tr><tr><td>5</td><td>25</td><td>125</td></tr></tbody></table></html>',
                                           content_type="text/html; charset=utf-8")
                             return
                         if url.path == STAFFING_BASE + STAFFING_LOCALES[code]:
@@ -211,6 +270,25 @@ class BudgetBrowserTests(unittest.TestCase):
                             expect(page).to_have_url(url)
                             self.assertEqual(page.locator("tbody").inner_text(), before)
                             self.assertTrue(page.evaluate("localStorage.length === 0 && sessionStorage.length === 0"))
+                            variance = page.locator("#variance-guide-link")
+                            expect(page.locator("#variance-note")).to_have_text(VARIANCE_CONTRACT[code][0])
+                            expect(variance).to_have_text(VARIANCE_CONTRACT[code][1])
+                            expect(variance).to_have_attribute("href", VARIANCE_TARGETS[code])
+                            expect(variance).to_have_attribute("lang", lang)
+                            expect(variance).to_have_attribute("hreflang", lang)
+                            expect(variance).to_have_attribute("aria-describedby", "variance-note")
+                            related.last.press("Tab")
+                            expect(variance).to_be_focused()
+                            variance.press("Enter")
+                            expect(page).to_have_url(VARIANCE_TARGETS[code])
+                            expect(page.locator("html")).to_have_attribute("lang", lang)
+                            expect(page.locator("#cost-example")).to_be_focused()
+                            expect(page.locator("form, input, textarea, select, button")).to_have_count(0)
+                            page.go_back()
+                            expect(page).to_have_url(url)
+                            self.assertEqual(page.locator("tbody").inner_text(), before)
+                            self.assertTrue(page.evaluate("localStorage.length === 0 && sessionStorage.length === 0"))
+                            print(f"Native variance guide, keyboard and Back: {lang} at {width}px")
                             directory = ORIGIN + f"/zion-app-network/directory-{code}.html"
                             back = page.locator("a.directory-return")
                             expect(back).to_have_attribute("href", directory)
