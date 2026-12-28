@@ -28,7 +28,52 @@ STAFFING_DESTINATIONS = {
 }
 
 
+ESTIMATOR_CONTRACTS = {
+    "en": [
+        "https://ziontechgroup.com/cloud-cost-estimator/#estimator-title",
+        "Cloud Cost Estimator: illustrative planning",
+        "Compare planned workload costs using fixed example USD rates. The estimate is not recorded spending, anomaly detection or a live alert."
+    ],
+    "pt": [
+        "https://ziontechgroup.com/cloud-cost-estimator/index-pt-br.html#estimator-title",
+        "Estimador de custo de nuvem: planejamento ilustrativo",
+        "Compare os custos de uma carga de trabalho planejada usando tarifas ilustrativas fixas em USD. A estimativa não representa gastos registrados, detecção de anomalias nem alertas em tempo real."
+    ],
+    "es": [
+        "https://ziontechgroup.com/cloud-cost-estimator/index-es.html#estimator-title",
+        "Estimador de costes en la nube: planificación ilustrativa",
+        "Compare los costes de una carga de trabajo planificada con tarifas ilustrativas fijas en USD. La estimación no representa gastos registrados, detección de anomalías ni alertas en tiempo real."
+    ],
+    "fr": [
+        "https://ziontechgroup.com/cloud-cost-estimator/index-fr.html#estimator-title",
+        "Estimateur de coûts cloud : planification illustrative",
+        "Comparez les coûts d’une charge de travail prévue avec des tarifs illustratifs fixes en USD. L’estimation ne représente pas des dépenses enregistrées, une détection d’anomalies ni des alertes en temps réel."
+    ],
+    "de": [
+        "https://ziontechgroup.com/cloud-cost-estimator/index-de.html#estimator-title",
+        "Cloud-Kostenschätzer: beispielhafte Planung",
+        "Vergleichen Sie die Kosten einer geplanten Arbeitslast anhand fester beispielhafter USD-Tarife. Die Schätzung entspricht keinen erfassten Ausgaben, keiner Anomalieerkennung und keinen Echtzeitwarnungen."
+    ]
+}
+
+
 class BudgetBrowserTests(unittest.TestCase):
+    def test_native_estimator_contract(self):
+        import re
+        pattern = r'<li><a id="cost-estimator-link" href="([^"]+)" lang="([^"]+)" hreflang="([^"]+)">([^<]+)</a>\. ([^<]+)</li>'
+        readme = (ROOT / "README.md").read_text()
+        for code, lang in LANGUAGES.items():
+            with self.subTest(locale=lang):
+                path = ROOT / ("index.html" if code == "en" else f"{code}/index.html")
+                html = path.read_text()
+                target, label, note = ESTIMATOR_CONTRACTS[code]
+                expected = [(target, lang, lang, label, note)]
+                self.assertEqual(re.findall(pattern, html), expected)
+                self.assertEqual(html.count('id="cost-estimator-link"'), 1)
+                self.assertIn(target, readme)
+                self.assertNotEqual(re.findall(pattern, html.replace(target, "https://zion-support.github.io/cost-anomaly-detector/")), expected)
+                self.assertNotEqual(re.findall(pattern, html.replace(note, "Live cost monitoring and alerts.")), expected)
+
     def test_native_pages_and_keyboard_navigation(self):
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch()
@@ -51,6 +96,12 @@ class BudgetBrowserTests(unittest.TestCase):
                         if url.path == FINOPS_BASE + FINOPS_LOCALES[code]:
                             route.fulfill(body=f'<html lang="{lang}"><details id="task-example" open>'
                                               '<summary>FinOps example fixture</summary></details></html>',
+                                          content_type="text/html; charset=utf-8")
+                            return
+                        if url.path == urlsplit(ESTIMATOR_CONTRACTS[code][0]).path:
+                            canonical = ESTIMATOR_CONTRACTS[code][0].split("#", 1)[0]
+                            route.fulfill(body=f'<html lang="{lang}"><head><link rel="canonical" href="{canonical}"></head><h1 id="estimator-title" tabindex="-1">Estimate fixture</h1>'
+                                          '<input id="v" value="8"><input id="m" value="32"><input id="h" value="730"><select id="c"><option value="1">On demand</option></select><div id="res" hidden></div></html>',
                                           content_type="text/html; charset=utf-8")
                             return
                         if url.path == STAFFING_BASE + STAFFING_LOCALES[code]:
@@ -108,7 +159,7 @@ class BudgetBrowserTests(unittest.TestCase):
                             staffing = page.locator("#staffing-example-link")
                             expect(related).to_have_count(4)
                             self.assertEqual(related.evaluate_all("(links) => links.map(a => a.getAttribute('href'))"), [
-                                "https://zion-support.github.io/cost-anomaly-detector/",
+                                ESTIMATOR_CONTRACTS[code][0],
                                 FINOPS_DESTINATIONS[code],
                                 STAFFING_DESTINATIONS[code],
                                 "https://zion-support.github.io/apps/",
@@ -117,6 +168,28 @@ class BudgetBrowserTests(unittest.TestCase):
                             expect(finops).to_have_attribute("hreflang", lang)
                             expect(page.locator(".finops-next")).to_contain_text("BRL")
                             expect(page.locator(".finops-next")).to_contain_text("USD")
+                            estimator = page.locator("#cost-estimator-link")
+                            target, label, note = ESTIMATOR_CONTRACTS[code]
+                            expect(estimator).to_have_attribute("lang", lang)
+                            expect(estimator).to_have_attribute("hreflang", lang)
+                            expect(estimator).to_have_text(label)
+                            expect(estimator.locator("xpath=parent::li")).to_contain_text(note)
+                            page.locator('section[aria-labelledby="verify"] a').press("Tab")
+                            expect(estimator).to_be_focused()
+                            self.assertEqual(estimator.evaluate("(a) => getComputedStyle(a).outlineStyle"), "solid")
+                            estimator.press("Enter")
+                            expect(page).to_have_url(target)
+                            expect(page.locator("html")).to_have_attribute("lang", lang)
+                            expect(page.locator("#estimator-title")).to_be_focused()
+                            expect(page.locator('link[rel="canonical"]')).to_have_attribute("href", target.split("#", 1)[0])
+                            self.assertEqual(page.locator("input,select").evaluate_all("(els) => els.map(el => el.value)"), ["8", "32", "730", "1"])
+                            expect(page.locator("#res")).to_be_hidden()
+                            expect(page.locator("form")).to_have_count(0)
+                            page.go_back()
+                            expect(page).to_have_url(url)
+                            self.assertEqual(page.locator("tbody").inner_text(), before)
+                            self.assertTrue(page.evaluate("localStorage.length === 0 && sessionStorage.length === 0"))
+                            print(f"Native cost estimate link and Back: {lang} at {width}px")
                             related.first.press("Tab")
                             expect(finops).to_be_focused()
                             finops.press("Enter")
